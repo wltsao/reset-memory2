@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Reset — 重新開始</title>
+<style>
+  :root{
+    --bg1: #FFF7F0;
+    --bg2: #F0F9FF;
+    --card: rgba(255,255,255,0.9);
+    --accent: #FF7A88;
+    --muted:#6b7280;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK TC", "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;}
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:#111827;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    width: min(720px,92vw);
+    background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.7));
+    border-radius:18px;
+    box-shadow: 0 10px 30px rgba(11,15,40,0.12);
+    padding:28px;
+    overflow:hidden;
+  }
+  .scene{min-height:360px; display:flex; align-items:center; justify-content:center; position:relative; text-align:center; padding:24px;}
+  .fade-in{animation:fadeIn .9s ease both;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  h1{margin:0 0 12px; font-size:20px;}
+  p.lead{margin:0 0 18px; color:var(--muted); line-height:1.5}
+  .btn{
+    display:inline-block;
+    padding:10px 18px;
+    border-radius:10px;
+    background:var(--accent);
+    color:white;
+    font-weight:600;
+    text-decoration:none;
+    cursor:pointer;
+    border:none;
+    box-shadow:0 6px 18px rgba(255,122,136,0.18);
+  }
+  .btn.ghost{
+    background:transparent;
+    color:var(--accent);
+    border:1px solid rgba(255,122,136,0.15);
+    box-shadow:none;
+  }
+  .small{font-size:13px;color:var(--muted)}
+  .controls{margin-top:18px; display:flex; gap:10px; justify-content:center;}
+  .countdown{font-size:54px; font-weight:700; color:var(--accent); margin-bottom:8px;}
+  .subtext{color:var(--muted); margin-top:6px;}
+  .skip{
+    position:absolute;
+    top:14px;
+    right:14px;
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-size:13px;
+    cursor:pointer;
+  }
+  /* wallpaper preview */
+  .wall-preview{
+    width:260px;height:460px;border-radius:14px;border:1px solid rgba(0,0,0,0.04);
+    box-shadow:0 8px 30px rgba(12,16,40,0.06);
+    overflow:hidden; margin:18px auto 6px;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,#ffeef1,#fffaf0);
+  }
+  .heart{
+    width:90px;height:90px;border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:46px; color:white;
+    background:linear-gradient(135deg,#ff8aa0,#ff647f);
+  }
+  footer{margin-top:8px;font-size:13px;color:var(--muted); text-align:center}
+  /* heart heartbeat */
+  .egg{display:none; align-items:center; justify-content:center; flex-direction:column; padding:20px;}
+  .pulse{animation:heartbeat 1.2s infinite; transform-origin:center;}
+  @keyframes heartbeat{
+    0%{transform:scale(1)}
+    30%{transform:scale(1.12)}
+    60%{transform:scale(1)}
+    100%{transform:scale(1)}
+  }
+  /* responsive */
+  @media (max-width:520px){
+    .wall-preview{width:190px;height:360px}
+    .countdown{font-size:44px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" role="application" aria-labelledby="title">
+  <button class="skip" id="skipBtn" title="跳過儀式">Skip ×</button>
+
+  <main id="main" class="scene">
+    <!-- SCENE: opening -->
+    <section id="scene-open" class="fade-in" aria-hidden="false">
+      <div>
+        <h1 id="title">有些事，不必一直背著走。</h1>
+        <p class="lead">有些畫面，可以留在昨天。準備好，讓不愉快停在這裡嗎？</p>
+        <div class="controls">
+          <button class="btn" id="startBtn">開始</button>
+          <button class="btn ghost" id="laterBtn">我還沒準備好</button>
+        </div>
+        <p class="small" style="margin-top:12px">（按下開始後，可按 Reset 進行一次象徵性的釋放；沒有壓力）</p>
+      </div>
+    </section>
+
+    <!-- SCENE: confirm -->
+    <section id="scene-confirm" style="display:none;">
+      <div>
+        <h1>這不是要忘記一切，而是保留我們好的部分。</h1>
+        <p class="lead">按下 Reset，讓壞的留在昨天，讓好的陪著我們往前走。</p>
+        <div class="controls">
+          <button class="btn" id="resetBtn">Reset</button>
+          <button class="btn ghost" id="backBtn">再想想</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE: countdown -->
+    <section id="scene-count" style="display:none;">
+      <div>
+        <div class="countdown" id="countNum">3</div>
+        <div class="subtext" id="countText">不愉快，正在離開…</div>
+      </div>
+    </section>
+
+    <!-- SCENE: done -->
+    <section id="scene-done" style="display:none;">
+      <div>
+        <h1>好了，新的開始。</h1>
+        <p class="lead">下一步，就輕鬆一點走。</p>
+
+        <div class="wall-preview" aria-hidden="false">
+          <!-- canvas thumbnail -->
+          <canvas id="previewCanvas" width="260" height="460" style="max-width:100%;height:auto"></canvas>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="takeBtn">收下它（下載桌布）</button>
+          <button class="btn ghost" id="surpriseBtn">不要下載，我想看看彩蛋</button>
+        </div>
+
+        <div class="small" style="margin-top:12px">提示：桌布內藏一個小心形，細看會有驚喜。</div>
+      </div>
+    </section>
+
+    <!-- SCENE: egg (彩蛋) -->
+    <section id="scene-egg" class="egg" style="display:none;">
+      <div class="pulse heart" aria-hidden="false">❤</div>
+      <p style="margin-top:14px;font-size:16px;color:var(--muted)">無論什麼時候，記得你值得笑。</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <div style="display:flex; gap:12px; justify-content:center; align-items:center; flex-wrap:wrap;">
+      <label class="small" style="display:flex;gap:8px;align-items:center;">
+        <input type="checkbox" id="soundToggle" /> <span>背景音</span>
+      </label>
+      <span class="small">— 這是一個溫柔的小儀式，沒有任何壓力。</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ====== DOM ====== */
+const sceneOpen = document.getElementById('scene-open');
+const sceneConfirm = document.getElementById('scene-confirm');
+const sceneCount = document.getElementById('scene-count');
+const sceneDone = document.getElementById('scene-done');
+const sceneEgg = document.getElementById('scene-egg');
+
+const startBtn = document.getElementById('startBtn');
+const laterBtn = document.getElementById('laterBtn');
+const resetBtn = document.getElementById('resetBtn');
+const backBtn = document.getElementById('backBtn');
+const skipBtn = document.getElementById('skipBtn');
+const countNum = document.getElementById('countNum');
+const countText = document.getElementById('countText');
+const takeBtn = document.getElementById('takeBtn');
+const surpriseBtn = document.getElementById('surpriseBtn');
+
+const previewCanvas = document.getElementById('previewCanvas');
+const ctx = previewCanvas.getContext('2d');
+
+const soundToggle = document.getElementById('soundToggle');
+let audio = null;
+
+/* ====== helpers ====== */
+function showScene(showEl){
+  [sceneOpen,sceneConfirm,sceneCount,sceneDone,sceneEgg].forEach(el=>{
+    el.style.display = (el===showEl) ? (el===sceneEgg ? 'flex' : 'block') : 'none';
+  });
+  if(showEl === sceneEgg) sceneEgg.classList.add('fade-in');
+}
+
+/* ====== wallpaper generator (simple gradient + tiny heart) ====== */
+function drawWallpaper(width=1080, height=1920){
+  // draw on canvas scaled for preview size
+  const scaleX = previewCanvas.width / width;
+  const scaleY = previewCanvas.height / height;
+  // we'll just draw at preview resolution for simplicity
+  const w = previewCanvas.width, h = previewCanvas.height;
+
+  // background gradient
+  const g = ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0, '#fff7f8');
+  g.addColorStop(1, '#fffaf0');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,w,h);
+
+  // soft radial glow
+  const rg = ctx.createRadialGradient(w*0.75, h*0.18, 10, w*0.75, h*0.18, w*0.9);
+  rg.addColorStop(0, 'rgba(255,220,230,0.9)');
+  rg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = rg;
+  ctx.fillRect(0,0,w,h);
+
+  // subtle floating dots
+  for(let i=0;i<18;i++){
+    const x = Math.random()*w;
+    const y = Math.random()*h;
+    const r = 1 + Math.random()*3;
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(255,112,144,0.06)';
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // centered tiny heart watermark (hidden detail)
+  ctx.save();
+  ctx.translate(w*0.5, h*0.55);
+  ctx.scale(1.0,1.0);
+  drawHeart(0,0,34, '#FF7A88', '#FF4D6A');
+  ctx.restore();
+
+  // a gentle phrase near bottom
+  ctx.fillStyle = '#6b7280';
+  ctx.font = '14px "Segoe UI", Roboto, "Noto Sans TC"';
+  ctx.textAlign = 'center';
+  ctx.fillText('新的開始，從現在起。', w/2, h - 24);
+}
+
+function drawHeart(cx,cy,size, colorA, colorB){
+  // draw a simple heart using bezier
+  const s = size/40;
+  const x = cx, y = cy;
+  ctx.beginPath();
+  ctx.moveTo(x, y + 12*s);
+  ctx.bezierCurveTo(x - 22*s, y - 8*s, x - 36*s, y + 18*s, x, y + 32*s);
+  ctx.bezierCurveTo(x + 36*s, y + 18*s, x + 22*s, y - 8*s, x, y + 12*s);
+  ctx.closePath();
+  const lg = ctx.createLinearGradient(x - size, y - size, x + size, y + size);
+  lg.addColorStop(0, colorA);
+  lg.addColorStop(1, colorB);
+  ctx.fillStyle = lg;
+  ctx.fill();
+}
+
+/* ====== Init draw (preview) ====== */
+drawWallpaper();
+
+/* ====== Scenes logic ====== */
+startBtn.addEventListener('click', ()=> {
+  showScene(sceneConfirm);
+});
+laterBtn.addEventListener('click', ()=> {
+  // gentle fallback: close or keep open. We'll show the done preview but with option to exit.
+  showScene(sceneOpen);
+  alert('沒關係，想起來再來 ❤');
+});
+backBtn.addEventListener('click', ()=> {
+  showScene(sceneOpen);
+});
+resetBtn.addEventListener('click', ()=> {
+  // start countdown
+  showScene(sceneCount);
+  let n = 3;
+  countNum.textContent = n;
+  countText.textContent = '不愉快，正在離開…';
+  const step = setInterval(()=>{
+    n--;
+    if(n>0){
+      countNum.textContent = n;
+      if(n===2) countText.textContent = '剩下的，是笑的你。';
+      if(n===1) countText.textContent = '準備好新的開始。';
+      pulseScreen(n);
+    } else {
+      clearInterval(step);
+      // brief dissolve animation (we simulate via small timeout)
+      countNum.textContent = '';
+      countText.textContent
